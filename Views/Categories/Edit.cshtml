@@ -1,0 +1,67 @@
+@model SafexWeek3project.Models.Category
+@{
+    ViewData["Title"] = "Edit Category";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Edit Category</h2>
+        <p>Update this category's details.</p>
+    </div>
+    <div class="button-row">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="category-form-card" style="max-width: 640px;">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger" style="margin-bottom:16px;"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Category Name</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Type" class="form-label">Type</label>
+                <select asp-for="Type" class="form-select">
+                    <option value="Kids">Kids</option>
+                    <option value="General">General</option>
+                </select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ParentCategoryId" class="form-label">Parent Category (optional)</label>
+                <select asp-for="ParentCategoryId" asp-items="ViewBag.ParentCategoryId" class="form-select">
+                    <option value="">— None —</option>
+                </select>
+                <span asp-validation-for="ParentCategoryId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IconClass" class="form-label">Icon Class</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi @(Model.IconClass ?? "bi-tag")"></i></span>
+                <input asp-for="IconClass" class="form-control" placeholder="e.g. bi-calculator" />
+            </div>
+            <small style="color: var(--text-secondary);">
+                Browse available icons at <a href="https://icons.getbootstrap.com" target="_blank">icons.getbootstrap.com</a>
+            </small>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary-soft">Save Changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

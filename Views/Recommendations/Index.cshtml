@@ -1,0 +1,215 @@
+@model IEnumerable<Recommendation>
+
+@{
+    ViewData["Title"] = "Recommendations";
+    var currentSearch = ViewBag.Search as string ?? string.Empty;
+    var currentStatus = ViewBag.StatusFilter as string ?? "All";
+    var currentSort = ViewBag.Sort as string ?? "newest";
+    var totalRecommendations = ViewBag.TotalRecommendations ?? 0;
+    var pendingCount = ViewBag.PendingCount ?? 0;
+    var successMessage = TempData["Success"] as string;
+    var errorMessage = TempData["Error"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 rounded-4 border-0" role="alert" style="background: rgba(27, 143, 107, 0.1); color: var(--success);">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span>@successMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 rounded-4 border-0" role="alert" style="background: rgba(196, 68, 63, 0.1); color: var(--danger);">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>@errorMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-header">
+    <div>
+        <h2>Recommendation management</h2>
+        <p>Review, approve, or reject content recommendations submitted by users and instructors.</p>
+    </div>
+    <div class="button-row">
+        <a class="btn btn-outline-secondary" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+    </div>
+
+<div class="stats-panel" style="margin-bottom: 20px;">
+    <div class="analytics-meta">
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(95, 151, 209, 0.16); color: var(--accent);">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <div>
+                    <strong>Total recommendations</strong>
+                    <p class="mb-0 fs-4 fw-bold">@totalRecommendations</p>
+                </div>
+        </div>
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(212, 138, 31, 0.12); color: var(--warning);">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <strong>Pending</strong>
+                    <p class="mb-0 fs-4 fw-bold">@pendingCount</p>
+                </div>
+        </div>
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(27, 143, 107, 0.1); color: var(--success);">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <strong>Approved</strong>
+                    <p class="mb-0 fs-4 fw-bold">@Model.Count(r => r.Status == "Approved")</p>
+                </div>
+        </div>
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(196, 68, 63, 0.1); color: var(--danger);">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div>
+                    <strong>Rejected</strong>
+                    <p class="mb-0 fs-4 fw-bold">@Model.Count(r => r.Status == "Rejected")</p>
+                </div>
+        </div>
+
+    <div class="filter-row">
+        <form class="filter-actions d-flex flex-wrap gap-2" method="get" asp-action="Index">
+            <input name="search" value="@currentSearch" class="form-control" placeholder="Search recommendations..." aria-label="Search recommendations" />
+            <select name="categoryId" class="form-select" asp-items="ViewBag.CategoryList" aria-label="Filter by category">
+                <option value="">All categories</option>
+            </select>
+            <select name="status" class="form-select" aria-label="Filter by status">
+                <option value="All" selected="@(currentStatus == "All")">All statuses</option>
+                <option value="Pending" selected="@(currentStatus == "Pending")">Pending</option>
+                <option value="Approved" selected="@(currentStatus == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(currentStatus == "Rejected")">Rejected</option>
+            </select>
+            <select name="sort" class="form-select" aria-label="Sort recommendations">
+                <option value="newest" selected="@(currentSort == "newest")">Newest</option>
+                <option value="oldest" selected="@(currentSort == "oldest")">Oldest</option>
+                <option value="status" selected="@(currentSort == "status")">Status</option>
+            </select>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            @if (!string.IsNullOrWhiteSpace(currentSearch) || currentStatus != "All" || currentSort != "newest")
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Clear</a>
+            }
+        </form>
+        <div class="text-secondary">@totalRecommendations recommendation(s)</div>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Recommendation</th>
+                    <th>Category</th>
+                    <th>Suggested by</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="text-secondary">
+                                <i class="bi bi-inbox" style="font-size: 3rem; margin-bottom: 16px; display: block; opacity: 0.5;"></i>
+                                <p class="fs-5 mb-2">No recommendations found</p>
+                                <p class="mb-0">@(string.IsNullOrWhiteSpace(currentSearch) ? "No recommendations have been submitted yet." : "No recommendations match this search.")</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var recommendation in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="table-avatar" style="background: @(recommendation.Status switch { "Approved" => "rgba(27,143,107,0.1)", "Rejected" => "rgba(196,68,63,0.1)", _ => "rgba(212,138,31,0.12)" })">
+                                        <i class="bi @(recommendation.Status switch { "Approved" => "bi-check-circle text-success", "Rejected" => "bi-x-circle text-danger", _ => "bi-hourglass-split text-warning" })"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="d-block">@recommendation.Title</strong>
+                                        <small class="text-secondary">@(recommendation.Description?.Length > 70 ? recommendation.Description[..70] + "..." : recommendation.Description ?? "No description")</small>
+                                    </div>
+                            </td>
+                            <td><span class="badge-soft">@(recommendation.Category?.Name ?? "—")</span></td>
+                            <td>@(recommendation.SuggestedBy ?? "Anonymous")</td>
+                            <td>
+                                <span class="status-badge @(recommendation.Status switch { "Approved" => "active", "Rejected" => "inactive", _ => "inactive" })" style="@(recommendation.Status == "Pending" ? "background: rgba(212,138,31,0.12); color: var(--warning);" : "")">
+                                    <i class="bi @(recommendation.Status switch { "Approved" => "bi-check-circle-fill", "Rejected" => "bi-x-circle-fill", _ => "bi-hourglass-split" }) me-1" style="font-size: 0.7rem;"></i>
+                                    @recommendation.Status
+                                </span>
+                            </td>
+                            <td>
+                                <div>
+                                    <span>@recommendation.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                    <small class="text-secondary d-block">@recommendation.CreatedAt.ToString("hh:mm tt")</small>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    @if (recommendation.Status == "Pending")
+                                    {
+                                        <form asp-action="Approve" method="post" class="mb-0" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@recommendation.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Approve recommendation">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="Reject" method="post" class="mb-0" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@recommendation.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Reject recommendation">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary small d-flex align-items-center">
+                                            Reviewed @(recommendation.ReviewedAt?.ToString("MMM dd") ?? "—")
+                                        </span>
+                                    }
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRecommendationModal"
+                                            data-recommendation-id="@recommendation.Id" data-recommendation-title="@recommendation.Title" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+<div class="modal fade" id="deleteRecommendationModal" tabindex="-1" aria-labelledby="deleteRecommendationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title" id="deleteRecommendationModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Confirm deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete <strong id="deleteRecommendationTitle">this recommendation</strong>?</p>
+                <p class="text-danger small mb-0"><i class="bi bi-info-circle me-1"></i>This action cannot be undone.</p>
+            </div

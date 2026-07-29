@@ -1,0 +1,251 @@
+@model IEnumerable<Video>
+
+@{
+    ViewData["Title"] = "Video Management";
+    var currentSearch = ViewBag.Search as string ?? string.Empty;
+    var currentAudience = ViewBag.Audience as string ?? "All";
+    var currentStatus = ViewBag.StatusFilter as string ?? "All";
+    var currentSort = ViewBag.Sort as string ?? "newest";
+    var totalVideos = ViewBag.TotalVideos ?? 0;
+    var successMessage = TempData["Success"] as string;
+    var errorMessage = TempData["Error"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 rounded-4 border-0" role="alert" style="background: rgba(27, 143, 107, 0.1); color: var(--success);">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span>@successMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 rounded-4 border-0" role="alert" style="background: rgba(196, 68, 63, 0.1); color: var(--danger);">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>@errorMessage</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-header">
+    <div>
+        <h2>Video management</h2>
+        <p>Upload, organize, and manage all SafeX video content across categories and audiences.</p>
+    </div>
+    <div class="button-row">
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-2"></i>Add video</a>
+        <a class="btn btn-outline-secondary" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+    </div>
+
+<div class="stats-panel" style="margin-bottom: 20px;">
+    <div class="analytics-meta">
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(95, 151, 209, 0.16); color: var(--accent);">
+                    <i class="bi bi-camera-reels"></i>
+                </div>
+                <div>
+                    <strong>Total videos</strong>
+                    <p class="mb-0 fs-4 fw-bold">@totalVideos</p>
+                </div>
+        </div>
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(27, 143, 107, 0.1); color: var(--success);">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <strong>Published</strong>
+                    <p class="mb-0 fs-4 fw-bold">@Model.Count(v => v.Status == "Published")</p>
+                </div>
+        </div>
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(212, 138, 31, 0.12); color: var(--warning);">
+                    <i class="bi bi-pencil"></i>
+                </div>
+                <div>
+                    <strong>Drafts</strong>
+                    <p class="mb-0 fs-4 fw-bold">@Model.Count(v => v.Status == "Draft")</p>
+                </div>
+        </div>
+        <div class="small-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="metric-icon" style="width: 44px; height: 44px; background: rgba(41, 108, 88, 0.1); color: var(--primary);">
+                    <i class="bi bi-eye"></i>
+                </div>
+                <div>
+                    <strong>Total views</strong>
+                    <p class="mb-0 fs-4 fw-bold">@Model.Sum(v => v.ViewCount)</p>
+                </div>
+        </div>
+
+    <div class="filter-row">
+        <form class="filter-actions d-flex flex-wrap gap-2" method="get" asp-action="Index">
+            <input name="search" value="@currentSearch" class="form-control" placeholder="Search videos..." aria-label="Search videos" />
+            <select name="categoryId" class="form-select" asp-items="ViewBag.CategoryList" aria-label="Filter by category">
+                <option value="">All categories</option>
+            </select>
+            <select name="audience" class="form-select" aria-label="Filter by audience">
+                <option value="All" selected="@(currentAudience == "All")">All audiences</option>
+                <option value="Kids" selected="@(currentAudience == "Kids")">Kids</option>
+                <option value="General" selected="@(currentAudience == "General")">General</option>
+            </select>
+            <select name="status" class="form-select" aria-label="Filter by status">
+                <option value="All" selected="@(currentStatus == "All")">All statuses</option>
+                <option value="Published" selected="@(currentStatus == "Published")">Published</option>
+                <option value="Draft" selected="@(currentStatus == "Draft")">Draft</option>
+            </select>
+            <select name="sort" class="form-select" aria-label="Sort videos">
+                <option value="newest" selected="@(currentSort == "newest")">Newest</option>
+                <option value="oldest" selected="@(currentSort == "oldest")">Oldest</option>
+                <option value="views" selected="@(currentSort == "views")">Most viewed</option>
+                <option value="duration" selected="@(currentSort == "duration")">Duration</option>
+            </select>
+            <button type="submit" class="btn btn-secondary"><i class="bi bi-funnel me-1"></i>Apply</button>
+            @if (!string.IsNullOrWhiteSpace(currentSearch) || currentAudience != "All" || currentStatus != "All" || currentSort != "newest")
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Clear</a>
+            }
+        </form>
+        <div class="text-secondary">@totalVideos video(s) found</div>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Video</th>
+                    <th>Category</th>
+                    <th>Audience</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Views</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-secondary">
+                                <i class="bi bi-camera-video-off" style="font-size: 3rem; margin-bottom: 16px; display: block; opacity: 0.5;"></i>
+                                <p class="fs-5 mb-2">No videos found</p>
+                                <p class="mb-3">@(string.IsNullOrWhiteSpace(currentSearch) ? "Get started by uploading your first video." : "No videos match this search.")</p>
+                                <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-2"></i>Add video</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var video in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="table-avatar" style="width: 48px; height: 48px; border-radius: 12px; overflow: hidden;">
+                                        @if (!string.IsNullOrWhiteSpace(video.ThumbnailUrl))
+                                        {
+                                            <img src="@video.ThumbnailUrl" alt="@video.Title thumbnail" style="width: 100%; height: 100%; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-play-circle fs-4"></i>
+                                        }
+                                    </div>
+                                    <div>
+                                        <strong class="d-block">@video.Title</strong>
+                                        <small class="text-secondary">@(video.Description?.Length > 60 ? video.Description[..60] + "..." : video.Description ?? "No description")</small>
+                                    </div>
+                            </td>
+                            <td><span class="badge-soft @(video.Audience == "General" ? "general" : "")">@(video.Category?.Name ?? "—")</span></td>
+                            <td>
+                                <span class="badge-soft @(video.Audience == "General" ? "general" : "")">
+                                    <i class="bi @(video.Audience == "Kids" ? "bi-emoji-smile" : "bi-people") me-1"></i>
+                                    @video.Audience
+                                </span>
+                            </td>
+                            <td>@video.DurationMinutes min</td>
+                            <td>
+                                <span class="status-badge @(video.Status == "Published" ? "active" : "inactive")">
+                                    <i class="bi @(video.Status == "Published" ? "bi-check-circle-fill" : "bi-slash-circle") me-1" style="font-size: 0.7rem;"></i>
+                                    @video.Status
+                                </span>
+                            </td>
+                            <td><strong>@video.ViewCount</strong></td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <form asp-action="ToggleStatus" method="post" class="mb-0" style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@video.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="@(video.Status == "Published" ? "Unpublish" : "Publish")">
+                                            <i class="bi @(video.Status == "Published" ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                        </button>
+                                    </form>
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@video.Id" title="Edit video">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteVideoModal"
+                                            data-video-id="@video.Id" data-video-title="@video.Title" title="Delete video">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+<div class="modal fade" id="deleteVideoModal" tabindex="-1" aria-labelledby="deleteVideoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title" id="deleteVideoModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Confirm deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete <strong id="deleteVideoTitle">this video</strong>?</p>
+                <p class="text-danger small mb-0"><i class="bi bi-info-circle me-1"></i>This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Delete" method="post" class="mb-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deleteVideoId" name="id" value="" />
+                    <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash me-2"></i>Delete permanently</button>
+                </form>
+            </div>
+    </div>
+
+@section Scripts {
+    <script>
+        var deleteModal = document.getElementById('deleteVideoModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                if (!button) return;
+                var videoId = button.getAttribute('data-video-id');
+                var videoTitle = button.getAttribute('data-video-title');
+                document.getElementById('deleteVideoId').value = videoId;
+                document.getElementById('deleteVideoTitle').textContent = videoTitle;
+            });
+        }
+
+        var categorySelect = document.querySelector('select[name="categoryId"]');
+        if (categorySelect) {
+            var currentCategory = '@(ViewBag.CategoryId?.ToString() ?? "")';
+            if (currentCategory) {
+                categorySelect.value = currentCategory;
+            }
+        }
+    </script>
+}

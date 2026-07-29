@@ -1,0 +1,78 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Dashboard";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    string pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var userName = User.Identity?.Name ?? "Admin";
+    var userInitial = !string.IsNullOrWhiteSpace(userName) ? userName[0].ToString().ToUpper() : "A";
+
+    var breadcrumbParent = currentController switch
+    {
+        "Categories" => "Category Management",
+        "Dashboard" => "Dashboard",
+        "Home" => "Home",
+        _ => "Dashboard"
+    };
+    var breadcrumbParentAction = currentController switch
+    {
+        "Categories" => "Index",
+        "Dashboard" => "Index",
+        _ => "Index"
+    };
+}
+
+<header class="topnav">
+    <div class="topnav-left">
+        <button class="icon-button d-lg-none" id="sidebarToggle" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+        <div class="topnav-breadcrumb">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="@currentController" asp-action="@breadcrumbParentAction">@breadcrumbParent</a></li>
+                    @if (currentAction != "Index" && currentAction != breadcrumbParentAction)
+                    {
+                        <li class="breadcrumb-item"><a asp-controller="@currentController" asp-action="@currentAction">@currentAction</a></li>
+                    }
+                    <li class="breadcrumb-item active" aria-current="page">@pageTitle</li>
+                </ol>
+            </nav>
+            <h1 class="page-title">@pageTitle</h1>
+        </div>
+    </div>
+
+    <div class="topnav-center">
+        <div class="search-input">
+            <i class="bi bi-search"></i>
+            <input id="siteSearch" type="search" placeholder="Search SafeX content..." aria-label="Search SafeX content" />
+        </div>
+    </div>
+
+    <div class="topnav-right">
+        <button class="icon-button" aria-label="Search notifications" type="button">
+            <i class="bi bi-bell"></i>
+            <span class="badge-pill">4</span>
+        </button>
+        <button class="icon-button" aria-label="Messages" type="button">
+            <i class="bi bi-chat-dots"></i>
+            <span class="badge-pill">2</span>
+        </button>
+        <div class="dropdown profile-dropdown">
+            <button class="profile-button dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="avatar">@userInitial</div>
+                <div class="profile-copy">
+                    <span class="profile-name">@userName</span>
+                    <small class="profile-role">Administrator</small>
+                </div>
+                <i class="bi bi-caret-down-fill"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li><a class="dropdown-item" asp-controller="Home" asp-action="Index">Profile</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Logout">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</header>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using SafexWeek3project.Models;
 
 namespace SafexWeek3project.Data
 {
@@ -9,5 +10,9 @@ namespace SafexWeek3project.Data
             : base(options)
         {
         }
+
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<Video> Videos { get; set; }
+        public DbSet<Recommendation> Recommendations { get; set; }
     }
 }

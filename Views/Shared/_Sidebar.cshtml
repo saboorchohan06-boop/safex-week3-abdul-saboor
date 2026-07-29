@@ -1,0 +1,60 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var userName = User.Identity?.Name ?? "Admin";
+}
+
+<aside class="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-brand">
+        <a class="brand-link" asp-controller="Dashboard" asp-action="Index">
+            <div class="brand-icon"><i class="bi bi-shield-lock-fill"></i></div>
+            <div class="brand-copy">
+                <div class="brand-title">SafeX</div>
+                <div class="brand-subtitle">Learning Admin</div>
+            </div>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation">
+        <div class="sidebar-section-label">Main navigation</div>
+        <a class="nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+        <a class="nav-link @(currentController == "Videos" ? "active" : "")" asp-controller="Videos" asp-action="Index">
+            <i class="bi bi-camera-video"></i>
+            <span>Video Management</span>
+        </a>
+        <a class="nav-link @(currentController == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index">
+            <i class="bi bi-tags"></i>
+            <span>Category Management</span>
+        </a>
+        <a class="nav-link @(currentController == "Recommendations" ? "active" : "")" asp-controller="Recommendations" asp-action="Index">
+            <i class="bi bi-stars"></i>
+            <span>Recommendation Management</span>
+        </a>
+        <div class="sidebar-section-divider"></div>
+        <div class="sidebar-section-label">Analytics</div>
+        <a class="nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Analytics</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+        <a class="nav-link footer-link" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-gear"></i>
+            <span>Settings</span>
+        </a>
+        <a class="nav-link footer-link" asp-area="Identity" asp-page="/Account/Logout">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+        <div class="sidebar-footer-note">@userName • v0.1.0</div>
+    </div>
+</aside>

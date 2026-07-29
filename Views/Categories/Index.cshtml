@@ -1,0 +1,119 @@
+@model List<SafexWeek3project.Models.Category>
+@{
+    ViewData["Title"] = "Category Management";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Category Management</h2>
+        <p>Manage the Kids and General category taxonomy used across the platform.</p>
+    </div>
+    <div class="button-row">
+        <a class="btn-primary btn" asp-action="Create"><i class="bi bi-plus-lg"></i> Add Category</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius:14px;">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="metric-grid" style="grid-template-columns: repeat(4, minmax(180px, 1fr));">
+    <div class="metric-card">
+        <p class="metric-title">Total</p>
+        <p class="metric-value">@ViewBag.TotalCategories</p>
+    </div>
+    <div class="metric-card">
+        <p class="metric-title">Kids</p>
+        <p class="metric-value">@ViewBag.KidsCount</p>
+    </div>
+    <div class="metric-card">
+        <p class="metric-title">General</p>
+        <p class="metric-value">@ViewBag.GeneralCount</p>
+    </div>
+    <div class="metric-card">
+        <p class="metric-title">Active</p>
+        <p class="metric-value">@ViewBag.ActiveCount</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="filter-row">
+    <input type="text" name="search" class="form-control" placeholder="Search categories..." value="@ViewBag.Search" />
+    <select name="type" class="form-select">
+        <option value="All" selected="@(ViewBag.Type == "All")">All Types</option>
+        <option value="Kids" selected="@(ViewBag.Type == "Kids")">Kids</option>
+        <option value="General" selected="@(ViewBag.Type == "General")">General</option>
+    </select>
+    <select name="status" class="form-select">
+        <option value="All" selected="@(ViewBag.StatusFilter == "All")">All Status</option>
+        <option value="Active" selected="@(ViewBag.StatusFilter == "Active")">Active</option>
+        <option value="Inactive" selected="@(ViewBag.StatusFilter == "Inactive")">Inactive</option>
+    </select>
+    <select name="sort" class="form-select">
+        <option value="name" selected="@(ViewBag.Sort == "name")">Name</option>
+        <option value="type" selected="@(ViewBag.Sort == "type")">Type</option>
+        <option value="status" selected="@(ViewBag.Sort == "status")">Status</option>
+        <option value="created" selected="@(ViewBag.Sort == "created")">Newest</option>
+    </select>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-secondary"><i class="bi bi-funnel"></i> Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="card-surface table-card">
+    @if (Model.Count == 0)
+    {
+        <div style="text-align:center; padding: 48px 24px;">
+            <i class="bi bi-tags" style="font-size:2.2rem; color: var(--secondary, #7A7267);"></i>
+            <p style="margin-top:12px; font-weight:600;">No categories found</p>
+            <p style="color: var(--secondary, #7A7267);">Try adjusting your filters, or add a new category.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Parent</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <div class="table-avatar"><i class="bi @(category.IconClass ?? "bi-tag")"></i></div>
+                                <strong>@category.Name</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-soft @(category.Type == "General" ? "general" : "")">@category.Type</span>
+                        </td>
+                        <td>@(category.ParentCategory?.Name ?? "—")</td>
+                        <td>
+                            <span class="status-badge @(category.IsActive ? "active" : "inactive")">
+                                @(category.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@category.Id"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@category.Id" method="post" style="display:inline;" onsubmit="return confirm('Deactivate this category?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-slash-circle"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

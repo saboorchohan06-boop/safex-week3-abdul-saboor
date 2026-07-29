@@ -1,0 +1,65 @@
+@model List<SafexWeek3project.Models.Category>
+@{
+    ViewData["Title"] = "Browse Categories";
+    string? selectedType = ViewData["SelectedType"] as string;
+    string[] kidsIconClasses = { "kids-orange", "kids-pink", "kids-blue", "kids-plum" };
+}
+
+<div class="page-header">
+    <div>
+        <h2>Browse Categories</h2>
+        <p>Explore the Kids and General category taxonomy as learners see it.</p>
+    </div>
+</div>
+
+<div class="category-browse-card">
+    <div class="browse-toolbar">
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link @(string.IsNullOrEmpty(selectedType) ? "active" : "")" asp-action="Browse">
+                    <i class="bi bi-grid"></i> All
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(selectedType == "Kids" ? "active" : "")" asp-action="Browse" asp-route-type="Kids">
+                    <i class="bi bi-emoji-smile"></i> Kids
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(selectedType == "General" ? "active" : "")" asp-action="Browse" asp-route-type="General">
+                    <i class="bi bi-mortarboard"></i> General
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div style="text-align:center; padding: 48px 24px;">
+            <i class="bi bi-tags" style="font-size:2.2rem; color: var(--text-secondary);"></i>
+            <p style="margin-top:12px; font-weight:600;">No categories to show</p>
+        </div>
+    }
+    else
+    {
+        <div class="category-grid">
+            @{ int kidsIndex = 0; }
+            @foreach (var category in Model)
+            {
+                var iconColorClass = category.Type == "Kids"
+                    ? kidsIconClasses[kidsIndex++ % kidsIconClasses.Length]
+                    : "general-accent";
+
+                <div class="category-grid-card">
+                    <div class="category-card-top">
+                        <span class="category-card-badge">@category.Type</span>
+                    </div>
+                    <div class="category-icon @iconColorClass">
+                        <i class="bi @(category.IconClass ?? "bi-tag")"></i>
+                    </div>
+                    <div class="category-name">@category.Name</div>
+                </div>
+            }
+        </div>
+    }
+</div>

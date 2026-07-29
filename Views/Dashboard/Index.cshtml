@@ -1,0 +1,141 @@
+@model SafexWeek3project.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Admin Dashboard</h2>
+        <p>A real-time overview of SafeX's Learning Platform content and activity.</p>
+    </div>
+</div>
+
+<div class="metric-grid">
+    <div class="metric-card">
+        <div class="metric-top">
+            <p class="metric-title">Total Videos</p>
+            <div class="metric-icon" style="background: rgba(76,122,93,0.12); color: var(--primary, #4C7A5D);">
+                <i class="bi bi-collection-play"></i>
+            </div>
+        </div>
+        <p class="metric-value">@Model.TotalVideos</p>
+        <div class="metric-note">
+            <span>@Model.PublishedVideos published &middot; @Model.DraftVideos draft</span>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-top">
+            <p class="metric-title">Categories</p>
+            <div class="metric-icon" style="background: rgba(111,168,201,0.15); color: #3D7A9C;">
+                <i class="bi bi-tags"></i>
+            </div>
+        </div>
+        <p class="metric-value">@Model.Categories</p>
+        <div class="metric-note">
+            <span>@Model.ActiveCategories active</span>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-top">
+            <p class="metric-title">Active Users</p>
+            <div class="metric-icon" style="background: rgba(155,127,176,0.15); color: #6B4F82;">
+                <i class="bi bi-people"></i>
+            </div>
+        </div>
+        <p class="metric-value">@Model.Users</p>
+        <div class="metric-note">
+            <span>Registered accounts</span>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-top">
+            <p class="metric-title">Pending Recommendations</p>
+            <div class="metric-icon" style="background: rgba(232,147,90,0.15); color: #B5652E;">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+        </div>
+        <p class="metric-value">@Model.PendingRecommendations</p>
+        <div class="metric-note">
+            <span>Awaiting review</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card-surface analytics-panel">
+        <h4 style="margin:0;">Videos Published This Week</h4>
+        <div class="analytics-chart">
+            <canvas id="weeklyChart"></canvas>
+        </div>
+        <div class="analytics-meta">
+            <div class="small-card">
+                <strong>Recent Videos</strong>
+                <p>@Model.RecentVideos added this week</p>
+            </div>
+            <div class="small-card">
+                <strong>Weekly Growth</strong>
+                <p>@(Model.WeeklyGrowth >= 0 ? "+" : "")@Model.WeeklyGrowth% vs last week</p>
+            </div>
+            <div class="small-card">
+                <strong>Kids vs General</strong>
+                <p>@Model.KidsVideos Kids &middot; @Model.GeneralVideos General</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="activity-panel">
+        <div class="quick-actions">
+            <h4>Quick Actions</h4>
+            <div class="button-row">
+                <a class="btn-secondary" asp-controller="Videos" asp-action="Create"><i class="bi bi-plus-lg"></i> Add Video</a>
+                <a class="btn-secondary" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Manage Categories</a>
+                <a class="btn-secondary" asp-controller="Recommendations" asp-action="Index"><i class="bi bi-stars"></i> Review Recommendations</a>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <h4>System Overview</h4>
+            <div class="summary-row">
+                <span class="summary-row-title">Published videos</span>
+                <span class="summary-row-value">@Model.PublishedVideos</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-row-title">Draft videos</span>
+                <span class="summary-row-value">@Model.DraftVideos</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-row-title">Active categories</span>
+                <span class="summary-row-value">@Model.ActiveCategories</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('weeklyChart');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Videos Published',
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.WeeklyVideoCounts)),
+                    backgroundColor: '#4C7A5D',
+                    borderRadius: 6,
+                    maxBarThickness: 36
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 5 } } }
+            }
+        });
+    </script>
+}

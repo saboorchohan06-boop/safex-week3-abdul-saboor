@@ -1,0 +1,93 @@
+@model Video
+
+@{
+    ViewData["Title"] = "Edit Video";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Edit video</h2>
+        <p>Update video metadata, category, and status.</p>
+    </div>
+    <div class="button-row">
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left me-2"></i>Back to videos</a>
+    </div>
+
+<div class="card-surface" style="max-width: 780px;">
+    <form asp-action="Edit" method="post">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="CreatedAt" type="hidden" />
+        <input asp-for="PublishedAt" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-4">
+            <label asp-for="Title" class="form-label fw-semibold">Video title</label>
+            <input asp-for="Title" class="form-control form-control-lg rounded-3" placeholder="e.g. Introduction to Machine Learning" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Description" class="form-label fw-semibold">Description</label>
+            <textarea asp-for="Description" class="form-control rounded-3" rows="3" placeholder="Brief summary of the video content..."></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <label asp-for="CategoryId" class="form-label fw-semibold">Category</label>
+                <select asp-for="CategoryId" class="form-select form-select-lg rounded-3" asp-items="ViewBag.CategoryId">
+                    <option value="">— Select category —</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Audience" class="form-label fw-semibold">Target audience</label>
+                <select asp-for="Audience" class="form-select form-select-lg rounded-3">
+                    <option value="General">General</option>
+                    <option value="Kids">Kids</option>
+                </select>
+                <span asp-validation-for="Audience" class="text-danger small"></span>
+            </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <label asp-for="DurationMinutes" class="form-label fw-semibold">Duration (minutes)</label>
+                <input asp-for="DurationMinutes" class="form-control form-control-lg rounded-3" type="number" min="0" max="600" />
+                <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                <select asp-for="Status" class="form-select form-select-lg rounded-3">
+                    <option value="Draft">Draft</option>
+                    <option value="Published">Published</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ViewCount" class="form-label fw-semibold">View count</label>
+                <input asp-for="ViewCount" class="form-control form-control-lg rounded-3" type="number" min="0" />
+            </div>
+
+        <div class="mb-4">
+            <label asp-for="ThumbnailUrl" class="form-label fw-semibold">Thumbnail URL</label>
+            <div class="input-group">
+                <span class="input-group-text rounded-start-3 bg-transparent"><i class="bi bi-image"></i></span>
+                <input asp-for="ThumbnailUrl" class="form-control form-control-lg rounded-end-3" placeholder="https://example.com/thumbnail.jpg" />
+            </div>
+            <span asp-validation-for="ThumbnailUrl" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="VideoUrl" class="form-label fw-semibold">Video URL</label>
+            <div class="input-group">
+                <span class="input-group-text rounded-start-3 bg-transparent"><i class="bi bi-link-45deg"></i></span>
+                <input asp-for="VideoUrl" class="form-control form-control-lg rounded-end-3" placeholder="https://example.com/video.mp4" />
+            </div>
+            <span asp-validation-for="VideoUrl" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-3 pt-3 border-top">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-2"></i>Save changes</button>
+            <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+    </form>
+</div>
